@@ -64,6 +64,7 @@ builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<CashRegisterService>();
 
 builder.Services.AddScoped<AutomaticChargeGenerationService>();
+builder.Services.AddScoped <AutomaticChargeUpdateService>();
 //builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddOpenApi();
