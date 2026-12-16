@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createCashRegister, getCashRegisters, closeCashRegister } from "@/api/cashRegisterApi";
+import {
+  createCashRegister,
+  getCashRegisters,
+  getCashRegisterBusinessDate,
+  closeCashRegister,
+} from "@/api/cashRegisterApi";
 import { createCategory, getCategories } from "@/api/categoryApi";
 import { createTransaction, getTransactions } from "@/api/transactionApi";
 import type {
@@ -11,10 +16,6 @@ import type {
   CreateCashCategoryRequest,
   CreateCashMovementRequest,
 } from "../types/cashRegister";
-
-function getUtcDateKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
 
 function toSession(register: CashRegister | null): CashSession {
   return {
@@ -33,16 +34,18 @@ export function useCashRegister() {
   const [categories, setCategories] = useState<CashCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const today = useMemo(() => getUtcDateKey(new Date()), []);
-
   const reload = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [registers, loadedCategories] = await Promise.all([getCashRegisters(), getCategories()]);
+      const [registers, loadedCategories, businessDate] = await Promise.all([
+        getCashRegisters(),
+        getCategories(),
+        getCashRegisterBusinessDate(),
+      ]);
       const register =
         registers.find((item) => item.closedAt === null) ??
-        registers.find((item) => item.date === today) ??
+        registers.find((item) => item.date === businessDate) ??
         null;
       const loadedMovements = register
         ? await getTransactions({ cashRegisterId: register.id })
@@ -58,7 +61,7 @@ export function useCashRegister() {
     } finally {
       setIsLoading(false);
     }
-  }, [today]);
+  }, []);
 
   useEffect(() => {
     void reload();
