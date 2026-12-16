@@ -9,10 +9,14 @@ namespace Andromeda.Api.Services
     public class PaymentService
     {
         private readonly ApplicationDbContext _context;
+        private readonly BusinessTimeService _businessTime;
 
-        public PaymentService(ApplicationDbContext context)
+        public PaymentService(
+            ApplicationDbContext context,
+            BusinessTimeService businessTime)
         {
             _context = context;
+            _businessTime = businessTime;
         }
 
         public async Task<List<PaymentResponse>> GetAllAsync()
@@ -48,14 +52,16 @@ namespace Andromeda.Api.Services
                     "No existe una categoría activa para los ingresos automáticos de la academia.");
             }
 
-            var now = DateTime.UtcNow;
+            var now = _businessTime.GetUtcNow().UtcDateTime;
+            var paymentDateUtc =
+                _businessTime.ConvertBusinessLocalDateTimeToUtc(request.Date);
 
             var payment = new Payment
             {
                 StudentId = request.StudentId,
                 Amount = request.Amount,
                 DiscountAmount = request.DiscountAmount,
-                Date = request.Date,
+                Date = paymentDateUtc,
                 Method = request.Method,
                 Notes = request.Notes,
                 TransactionReference = request.TransactionReference,

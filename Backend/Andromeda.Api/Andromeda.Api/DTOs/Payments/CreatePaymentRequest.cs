@@ -11,6 +11,7 @@ namespace Andromeda.Api.DTOs.Payments
 
         public decimal DiscountAmount { get; set; }
 
+        // Fecha y hora local de la zona de negocio, sin offset.
         public DateTime Date { get; set; }
 
         public PaymentMethod Method { get; set; }

@@ -8,6 +8,11 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var businessTimeZoneId = builder.Configuration["BusinessTimeZone"]
+    ?? "America/Argentina/Buenos_Aires";
+var businessTimeZone = TimeZoneInfo.FindSystemTimeZoneById(businessTimeZoneId);
+builder.Services.AddSingleton(new BusinessTimeService(businessTimeZone));
+
 
 builder.Services.AddCors(options =>
 {
