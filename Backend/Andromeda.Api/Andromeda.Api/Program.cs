@@ -1,4 +1,5 @@
 using System.Text;
+using Andromeda.Api.BackgroundServices;
 using Andromeda.Api.Data;
 using Andromeda.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -65,6 +66,9 @@ builder.Services.AddScoped<CashRegisterService>();
 
 builder.Services.AddScoped<AutomaticChargeGenerationService>();
 builder.Services.AddScoped <AutomaticChargeUpdateService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ChargeExpirationService>();
+builder.Services.AddHostedService<ChargeExpirationWorker>();
 //builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddOpenApi();
