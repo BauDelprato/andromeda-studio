@@ -1,9 +1,9 @@
+
 import { useEffect, useMemo, useState } from "react";
-import { LuPencil, LuPlus, LuPower, LuTrash2, LuX } from "react-icons/lu";
+import { LuPencil, LuPlus, LuPower, LuX } from "react-icons/lu";
 import { SearchBar } from "@/components/searchbar/Searchbar";
 import {
   createDiscount,
-  deleteDiscount,
   getDiscounts,
   toggleDiscount,
   updateDiscount,
@@ -58,7 +58,10 @@ function Discounts() {
     const normalizedSearch = search.trim().toLocaleLowerCase("es-AR");
 
     return discounts.filter((discount) => {
-      const matchesName = discount.name.toLocaleLowerCase("es-AR").includes(normalizedSearch);
+      const matchesName = discount.name
+        .toLocaleLowerCase("es-AR")
+        .includes(normalizedSearch);
+
       return matchesName && (showInactive || discount.isActive);
     });
   }, [discounts, search, showInactive]);
@@ -139,34 +142,20 @@ function Discounts() {
     }
   }
 
-  async function handleDelete(discount: PaymentDiscount) {
-    const confirmed = window.confirm(
-      `¿Querés eliminar el descuento "${discount.name}"? Dejará de estar disponible para nuevos pagos, pero se conservará en el historial.`,
-    );
-
-    if (!confirmed) return;
-
-    setBusyDiscountId(discount.id);
-    setFeedback(null);
-
-    try {
-      await deleteDiscount(discount.id);
-      setFeedback("El descuento se eliminó correctamente.");
-      await loadDiscounts();
-    } catch (error) {
-      setLoadError(getErrorMessage(error));
-    } finally {
-      setBusyDiscountId(null);
-    }
-  }
-
   async function handleToggle(discount: PaymentDiscount) {
     setBusyDiscountId(discount.id);
     setFeedback(null);
+    setLoadError(null);
 
     try {
       await toggleDiscount(discount.id);
-      setFeedback(discount.isActive ? "El descuento se desactivó." : "El descuento se activó.");
+
+      setFeedback(
+        discount.isActive
+          ? "El descuento se desactivó correctamente."
+          : "El descuento se activó correctamente."
+      );
+
       await loadDiscounts();
     } catch (error) {
       setLoadError(getErrorMessage(error));
@@ -189,16 +178,36 @@ function Discounts() {
             <h1>Gestión de Descuentos</h1>
             <p>Creá y administrá descuentos para aplicar a los pagos.</p>
           </div>
-          <button className={styles.addButton} type="button" onClick={openCreateForm}>
-            <LuPlus size={18} /> Nuevo descuento
+
+          <button
+            className={styles.addButton}
+            type="button"
+            onClick={openCreateForm}
+          >
+            <LuPlus size={18} />
+            Nuevo descuento
           </button>
         </header>
 
-        {feedback && <p className={styles.successMessage} role="status">{feedback}</p>}
-        {loadError && <p className={styles.errorMessage} role="alert">{loadError}</p>}
+        {feedback && (
+          <p className={styles.successMessage} role="status">
+            {feedback}
+          </p>
+        )}
+
+        {loadError && (
+          <p className={styles.errorMessage} role="alert">
+            {loadError}
+          </p>
+        )}
 
         <div className={styles.toolbar}>
-          <SearchBar value={search} onChange={setSearch} placeholder="Buscar descuento" />
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar descuento"
+          />
+
           <label className={styles.inactiveFilter}>
             <input
               type="checkbox"
@@ -210,18 +219,29 @@ function Discounts() {
         </div>
 
         <div className={styles.tableCard}>
-          <div className={styles.tableTitle}>Descuentos registrados</div>
+          <div className={styles.tableTitle}>
+            Descuentos registrados
+          </div>
+
           {isLoading ? (
-            <div className={styles.stateMessage}>Cargando descuentos...</div>
+            <div className={styles.stateMessage}>
+              Cargando descuentos...
+            </div>
           ) : loadError ? (
             <div className={styles.stateMessage}>
-              <button className={styles.secondaryButton} type="button" onClick={() => void loadDiscounts()}>
+              <button
+                className={styles.secondaryButton}
+                type="button"
+                onClick={() => void loadDiscounts()}
+              >
                 Reintentar
               </button>
             </div>
           ) : filteredDiscounts.length === 0 ? (
             <div className={styles.stateMessage}>
-              {search ? "No se encontraron descuentos con esa búsqueda." : "Todavía no hay descuentos registrados."}
+              {search
+                ? "No se encontraron descuentos con esa búsqueda."
+                : "Todavía no hay descuentos registrados."}
             </div>
           ) : (
             <div className={styles.tableWrapper}>
@@ -235,17 +255,32 @@ function Discounts() {
                     <th className={styles.actionsHeading}>Acciones</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {filteredDiscounts.map((discount) => (
                     <tr key={discount.id}>
-                      <td className={styles.nameCell}>{discount.name}</td>
+                      <td className={styles.nameCell}>
+                        {discount.name}
+                      </td>
+
                       <td>{discountTypeLabels[discount.type]}</td>
-                      <td className={styles.valueCell}>{formatDiscountValue(discount)}</td>
+
+                      <td className={styles.valueCell}>
+                        {formatDiscountValue(discount)}
+                      </td>
+
                       <td>
-                        <span className={`${styles.status} ${discount.isActive ? styles.active : styles.inactive}`}>
+                        <span
+                          className={`${styles.status} ${
+                            discount.isActive
+                              ? styles.active
+                              : styles.inactive
+                          }`}
+                        >
                           {discount.isActive ? "Activo" : "Inactivo"}
                         </span>
                       </td>
+
                       <td>
                         <div className={styles.rowActions}>
                           <button
@@ -258,29 +293,25 @@ function Discounts() {
                           >
                             <LuPencil size={16} />
                           </button>
-                          {discount.isActive ? (
-                            <button
-                              className={`${styles.iconButton} ${styles.deleteButton}`}
-                              type="button"
-                              onClick={() => void handleDelete(discount)}
-                              title="Eliminar descuento"
-                              aria-label={`Eliminar ${discount.name}`}
-                              disabled={busyDiscountId === discount.id}
-                            >
-                              <LuTrash2 size={16} />
-                            </button>
-                          ) : (
-                            <button
-                              className={styles.iconButton}
-                              type="button"
-                              onClick={() => void handleToggle(discount)}
-                              title="Activar descuento"
-                              aria-label={`Activar ${discount.name}`}
-                              disabled={busyDiscountId === discount.id}
-                            >
-                              <LuPower size={16} />
-                            </button>
-                          )}
+
+                          <button
+                            className={styles.iconButton}
+                            type="button"
+                            onClick={() => void handleToggle(discount)}
+                            title={
+                              discount.isActive
+                                ? "Desactivar descuento"
+                                : "Activar descuento"
+                            }
+                            aria-label={`${
+                              discount.isActive
+                                ? "Desactivar"
+                                : "Activar"
+                            } ${discount.name}`}
+                            disabled={busyDiscountId === discount.id}
+                          >
+                            <LuPower size={16} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -296,13 +327,31 @@ function Discounts() {
         <div
           className={styles.overlay}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !isSaving) resetForm();
+            if (event.target === event.currentTarget && !isSaving) {
+              resetForm();
+            }
           }}
         >
-          <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="discount-dialog-title">
+          <section
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="discount-dialog-title"
+          >
             <header className={styles.dialogHeader}>
-              <h2 id="discount-dialog-title">{editingDiscount ? "Modificar descuento" : "Crear descuento"}</h2>
-              <button className={styles.closeButton} type="button" onClick={resetForm} disabled={isSaving} aria-label="Cerrar">
+              <h2 id="discount-dialog-title">
+                {editingDiscount
+                  ? "Modificar descuento"
+                  : "Crear descuento"}
+              </h2>
+
+              <button
+                className={styles.closeButton}
+                type="button"
+                onClick={resetForm}
+                disabled={isSaving}
+                aria-label="Cerrar"
+              >
                 <LuX size={19} />
               </button>
             </header>
@@ -325,7 +374,9 @@ function Discounts() {
                 <span>Tipo de descuento</span>
                 <select
                   value={type}
-                  onChange={(event) => setType(Number(event.target.value) as DiscountType)}
+                  onChange={(event) =>
+                    setType(Number(event.target.value) as DiscountType)
+                  }
                 >
                   <option value={0}>Porcentaje (%)</option>
                   <option value={1}>Efectivo (importe fijo en $)</option>
@@ -333,9 +384,15 @@ function Discounts() {
               </label>
 
               <label className={styles.field}>
-                <span>{type === 0 ? "Porcentaje de descuento" : "Importe a descontar"}</span>
+                <span>
+                  {type === 0
+                    ? "Porcentaje de descuento"
+                    : "Importe a descontar"}
+                </span>
+
                 <div className={styles.amountInput}>
                   {type === 1 && <span>$</span>}
+
                   <input
                     type="number"
                     min="0.01"
@@ -347,8 +404,10 @@ function Discounts() {
                     placeholder={type === 0 ? "Ej. 15" : "Ej. 5000"}
                     required
                   />
+
                   {type === 0 && <span>%</span>}
                 </div>
+
                 <small>
                   {type === 0
                     ? "Se calcula sobre el subtotal de los cargos seleccionados."
@@ -356,14 +415,32 @@ function Discounts() {
                 </small>
               </label>
 
-              {formError && <p className={styles.formError} role="alert">{formError}</p>}
+              {formError && (
+                <p className={styles.formError} role="alert">
+                  {formError}
+                </p>
+              )}
 
               <div className={styles.dialogActions}>
-                <button className={styles.secondaryButton} type="button" onClick={resetForm} disabled={isSaving}>
+                <button
+                  className={styles.secondaryButton}
+                  type="button"
+                  onClick={resetForm}
+                  disabled={isSaving}
+                >
                   Cancelar
                 </button>
-                <button className={styles.primaryButton} type="submit" disabled={isSaving}>
-                  {isSaving ? "Guardando..." : editingDiscount ? "Guardar cambios" : "Crear descuento"}
+
+                <button
+                  className={styles.primaryButton}
+                  type="submit"
+                  disabled={isSaving}
+                >
+                  {isSaving
+                    ? "Guardando..."
+                    : editingDiscount
+                      ? "Guardar cambios"
+                      : "Crear descuento"}
                 </button>
               </div>
             </form>
