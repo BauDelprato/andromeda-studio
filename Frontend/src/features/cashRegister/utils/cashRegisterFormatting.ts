@@ -1,7 +1,13 @@
+import {
+  BUSINESS_TIME_ZONE,
+  getBusinessDateTimeInputValue,
+} from "@/utils/businessTime";
+
 const cashDateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "numeric",
   month: "numeric",
   year: "numeric",
+  timeZone: "UTC",
 });
 
 const cashLongDateFormatter = new Intl.DateTimeFormat("es-AR", {
@@ -9,11 +15,21 @@ const cashLongDateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
   month: "long",
   year: "numeric",
+  timeZone: BUSINESS_TIME_ZONE,
 });
 
 export function formatCashDate(value: string) {
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
-  return Number.isNaN(date.getTime()) ? "Sin definir" : cashDateFormatter.format(date);
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(isDateOnly ? `${value}T00:00:00Z` : value);
+  const formatter = isDateOnly
+    ? cashDateFormatter
+    : new Intl.DateTimeFormat("es-AR", {
+        day: "numeric",
+        month: "numeric",
+        year: "numeric",
+        timeZone: BUSINESS_TIME_ZONE,
+      });
+  return Number.isNaN(date.getTime()) ? "Sin definir" : formatter.format(date);
 }
 
 export function formatCashLongDate(value: Date) {
@@ -21,6 +37,5 @@ export function formatCashLongDate(value: Date) {
 }
 
 export function toLocalDateTimeInput(date: Date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
+  return getBusinessDateTimeInputValue(date);
 }

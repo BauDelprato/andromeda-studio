@@ -8,11 +8,18 @@ namespace Andromeda.Api.Services
     public class CashRegisterService
     {
         private readonly ApplicationDbContext _context;
+        private readonly BusinessTimeService _businessTime;
 
-        public CashRegisterService(ApplicationDbContext context)
+        public CashRegisterService(
+            ApplicationDbContext context,
+            BusinessTimeService businessTime)
         {
             _context = context;
+            _businessTime = businessTime;
         }
+
+        public DateOnly GetBusinessDate() =>
+            _businessTime.GetCurrentBusinessDate();
 
         public async Task<List<CashRegisterResponse>> GetAllAsync()
         {
@@ -69,12 +76,12 @@ namespace Andromeda.Api.Services
                 openingBalance = previousCashRegister.ClosingBalance.Value;
             }
 
-            var now = DateTime.UtcNow;
+            var nowUtc = _businessTime.GetUtcNow();
 
             var cashRegister = new CashRegister
             {
-                Date = DateOnly.FromDateTime(now),
-                OpenedAt = now,
+                Date = _businessTime.GetBusinessDate(nowUtc),
+                OpenedAt = nowUtc.UtcDateTime,
                 ClosedAt = null,
                 OpeningBalance = openingBalance,
                 ClosingBalance = null
@@ -103,7 +110,7 @@ namespace Andromeda.Api.Services
                     "La caja ya se encuentra cerrada.");
             }
 
-            var now = DateTime.UtcNow;
+            var now = _businessTime.GetUtcNow().UtcDateTime;
 
             cashRegister.ClosingBalance =
                 await CalculateClosingBalanceAsync(cashRegister);

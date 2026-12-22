@@ -5,12 +5,7 @@ import { usePaymentRegistrationOptions } from "@/features/payments/hooks/usePaym
 import { usePaymentSelection } from "@/features/payments/hooks/usePaymentSelection";
 import { usePaymentSubmission } from "@/features/payments/hooks/usePaymentSubmission";
 import { useStudentPaymentCharges } from "@/features/payments/hooks/useStudentPaymentCharges";
-
-function getCurrentLocalDateTime() {
-  const date = new Date();
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 16);
-}
+import { getBusinessDateTimeInputValue } from "@/utils/businessTime";
 
 export function usePaymentRegistration() {
   const { students, isLoading: isLoadingStudents, error: studentsError } = useStudents();
@@ -21,7 +16,7 @@ export function usePaymentRegistration() {
     isLoading: isLoadingOptions,
     error: optionsError,
   } = usePaymentRegistrationOptions();
-  const [paymentDate, setPaymentDate] = useState(getCurrentLocalDateTime);
+  const [paymentDate, setPaymentDate] = useState(getBusinessDateTimeInputValue);
   const [method, setMethod] = useState<PaymentMethod>(0);
   const [notes, setNotes] = useState("");
   const [transactionReference, setTransactionReference] = useState("");

@@ -5,6 +5,10 @@ export function getCashRegisters() {
   return apiFetch<CashRegister[]>("/api/CashRegister");
 }
 
+export function getCashRegisterBusinessDate() {
+  return apiFetch<string>("/api/CashRegister/business-date");
+}
+
 export function getCashRegister(id: number) {
   return apiFetch<CashRegister>(`/api/CashRegister/${id}`);
 }
