@@ -1,4 +1,4 @@
-﻿using Andromeda.Api.Data;
+using Andromeda.Api.Data;
 using Andromeda.Api.DTOs.Transactions;
 using Andromeda.Api.Models;
 using Microsoft.EntityFrameworkCore;
@@ -8,10 +8,14 @@ namespace Andromeda.Api.Services
     public class TransactionService
     {
         private readonly ApplicationDbContext _context;
+        private readonly CashRegisterService _cashRegisterService;
 
-        public TransactionService(ApplicationDbContext context)
+        public TransactionService(
+            ApplicationDbContext context,
+            CashRegisterService cashRegisterService)
         {
             _context = context;
+            _cashRegisterService = cashRegisterService;
         }
 
         public async Task<List<TransactionResponse>> GetAllAsync(TransactionFilter filter)
@@ -97,7 +101,8 @@ namespace Andromeda.Api.Services
                     "La categoría no existe o está inactiva.");
             }
 
-            var cashRegister = await GetOpenCashRegisterAsync();
+            var cashRegister = await _cashRegisterService
+                .GetOpenCashRegisterAsync(request.AgencyId);
 
             var transaction = new Transaction
             {
@@ -228,29 +233,6 @@ namespace Andromeda.Api.Services
             await _context.SaveChangesAsync();
 
             return true;
-        }
-
-        private async Task<CashRegister> GetOpenCashRegisterAsync()
-        {
-            var openRegisters = await _context.CashRegisters
-                .Where(cr => cr.ClosedAt == null)
-                .OrderByDescending(cr => cr.OpenedAt)
-                .Take(2)
-                .ToListAsync();
-
-            if (openRegisters.Count == 0)
-            {
-                throw new InvalidOperationException(
-                    "No existe una caja abierta para registrar la transacción.");
-            }
-
-            if (openRegisters.Count > 1)
-            {
-                throw new InvalidOperationException(
-                    "Existe más de una caja abierta. No se puede determinar dónde registrar la transacción.");
-            }
-
-            return openRegisters[0];
         }
 
         private static void ValidateFilter(TransactionFilter filter)

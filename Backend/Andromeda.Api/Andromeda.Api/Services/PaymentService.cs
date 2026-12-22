@@ -10,13 +10,16 @@ namespace Andromeda.Api.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly BusinessTimeService _businessTime;
+        private readonly CashRegisterService _cashRegisterService;
 
         public PaymentService(
             ApplicationDbContext context,
-            BusinessTimeService businessTime)
+            BusinessTimeService businessTime,
+            CashRegisterService cashRegisterService)
         {
             _context = context;
             _businessTime = businessTime;
+            _cashRegisterService = cashRegisterService;
         }
 
         public async Task<List<PaymentResponse>> GetAllAsync()
@@ -32,14 +35,8 @@ namespace Andromeda.Api.Services
 
         public async Task<Payment> CreateFromChargePaymentAsync( CreatePaymentRequest request)
         {
-            var cashRegister = await _context.CashRegisters
-                .SingleOrDefaultAsync(cr => cr.ClosedAt == null);
-
-            if (cashRegister == null)
-            {
-                throw new InvalidOperationException(
-                    "No existe una caja abierta para registrar el pago.");
-            }
+            var cashRegister = await _cashRegisterService
+                .GetOpenCashRegisterAsync(request.AgencyId);
 
             var category = await _context.Categories
                 .FirstOrDefaultAsync(c =>
