@@ -1,4 +1,4 @@
-﻿using Andromeda.Api.DTOs.CashRegisters;
+using Andromeda.Api.DTOs.CashRegisters;
 using Andromeda.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,9 +16,10 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<CashRegisterResponse>>> GetCashRegisters()
+        public async Task<ActionResult<IEnumerable<CashRegisterResponse>>> GetCashRegisters(
+            [FromQuery] int? agencyId = null)
         {
-            var cashRegisters = await _cashRegisterService.GetAllAsync();
+            var cashRegisters = await _cashRegisterService.GetAllAsync(agencyId);
 
             return Ok(cashRegisters);
         }
@@ -43,11 +44,12 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<CashRegisterResponse>> CreateCashRegister()
+        public async Task<ActionResult<CashRegisterResponse>> CreateCashRegister(
+            CreateCashRegisterRequest request)
         {
             try
             {
-                var cashRegister = await _cashRegisterService.CreateAsync();
+                var cashRegister = await _cashRegisterService.CreateAsync(request);
 
                 return CreatedAtAction(
                     nameof(GetCashRegister),

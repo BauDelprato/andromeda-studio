@@ -1,4 +1,4 @@
-﻿using Andromeda.Api.Data;
+using Andromeda.Api.Data;
 using Andromeda.Api.DTOs.CashRegisters;
 using Andromeda.Api.Models;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +21,18 @@ namespace Andromeda.Api.Services
         public DateOnly GetBusinessDate() =>
             _businessTime.GetCurrentBusinessDate();
 
-        public async Task<List<CashRegisterResponse>> GetAllAsync()
+        public async Task<List<CashRegisterResponse>> GetAllAsync(int? agencyId = null)
         {
-            var cashRegisters = await _context.CashRegisters
+            IQueryable<CashRegister> query = _context.CashRegisters
                 .AsNoTracking()
+                .Include(cr => cr.Agency);
+
+            if (agencyId.HasValue)
+            {
+                query = query.Where(cr => cr.AgencyId == agencyId.Value);
+            }
+
+            var cashRegisters = await query
                 .OrderByDescending(cr => cr.Date)
                 .ThenByDescending(cr => cr.OpenedAt)
                 .ThenByDescending(cr => cr.Id)
@@ -39,6 +47,7 @@ namespace Andromeda.Api.Services
         {
             var cashRegister = await _context.CashRegisters
                 .AsNoTracking()
+                .Include(cr => cr.Agency)
                 .FirstOrDefaultAsync(cr => cr.Id == id);
 
             return cashRegister == null
@@ -46,19 +55,33 @@ namespace Andromeda.Api.Services
                 : MapToResponse(cashRegister);
         }
 
-        public async Task<CashRegisterResponse> CreateAsync()
+        public async Task<CashRegisterResponse> CreateAsync(CreateCashRegisterRequest request)
         {
+            var agency = await _context.Agencies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == request.AgencyId);
+
+            if (agency == null)
+            {
+                throw new InvalidOperationException(
+                    "La sucursal indicada no existe.");
+            }
+
             var hasOpenRegister = await _context.CashRegisters
-                .AnyAsync(cr => cr.ClosedAt == null);
+                .AnyAsync(cr =>
+                    cr.AgencyId == request.AgencyId &&
+                    cr.ClosedAt == null);
 
             if (hasOpenRegister)
             {
                 throw new InvalidOperationException(
-                    "Ya existe una caja abierta. Debe cerrarla antes de crear otra.");
+                    "Ya existe una caja abierta para esta sucursal. Debe cerrarla antes de crear otra.");
             }
 
             var previousCashRegister = await _context.CashRegisters
-                .Where(cr => cr.ClosedAt != null)
+                .Where(cr =>
+                    cr.AgencyId == request.AgencyId &&
+                    cr.ClosedAt != null)
                 .OrderByDescending(cr => cr.ClosedAt)
                 .ThenByDescending(cr => cr.Id)
                 .FirstOrDefaultAsync();
@@ -80,6 +103,7 @@ namespace Andromeda.Api.Services
 
             var cashRegister = new CashRegister
             {
+                AgencyId = agency.Id,
                 Date = _businessTime.GetBusinessDate(nowUtc),
                 OpenedAt = nowUtc.UtcDateTime,
                 ClosedAt = null,
@@ -91,12 +115,15 @@ namespace Andromeda.Api.Services
 
             await _context.SaveChangesAsync();
 
+            cashRegister.Agency = agency;
+
             return MapToResponse(cashRegister);
         }
 
         public async Task<CashRegisterResponse?> CloseAsync(int id)
         {
             var cashRegister = await _context.CashRegisters
+                .Include(cr => cr.Agency)
                 .FirstOrDefaultAsync(cr => cr.Id == id);
 
             if (cashRegister == null)
@@ -125,6 +152,7 @@ namespace Andromeda.Api.Services
         public async Task<CashRegisterResponse?> UpdateAsync(int id, UpdateCashRegisterRequest request)
         {
             var cashRegister = await _context.CashRegisters
+                .Include(cr => cr.Agency)
                 .FirstOrDefaultAsync(cr => cr.Id == id);
 
             if (cashRegister == null)
@@ -213,6 +241,7 @@ namespace Andromeda.Api.Services
 
             var hasNewerRegisters = await _context.CashRegisters
                 .AnyAsync(cr =>
+                    cr.AgencyId == cashRegister.AgencyId &&
                     cr.Id != id &&
                     (cr.OpenedAt > cashRegister.OpenedAt ||
                      (cr.OpenedAt == cashRegister.OpenedAt &&
@@ -229,6 +258,38 @@ namespace Andromeda.Api.Services
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<CashRegister> GetOpenCashRegisterAsync(int? agencyId = null)
+        {
+            IQueryable<CashRegister> query = _context.CashRegisters
+                .Where(cr => cr.ClosedAt == null);
+
+            if (agencyId.HasValue)
+            {
+                query = query.Where(cr => cr.AgencyId == agencyId.Value);
+            }
+
+            var openRegisters = await query
+                .OrderByDescending(cr => cr.OpenedAt)
+                .Take(2)
+                .ToListAsync();
+
+            if (openRegisters.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    agencyId.HasValue
+                        ? "No existe una caja abierta para la sucursal indicada."
+                        : "No existe una caja abierta para registrar la operación.");
+            }
+
+            if (openRegisters.Count > 1)
+            {
+                throw new InvalidOperationException(
+                    "Existe más de una caja abierta. Debe indicar la sucursal (AgencyId).");
+            }
+
+            return openRegisters[0];
         }
 
         private async Task<decimal> CalculateClosingBalanceAsync(CashRegister cashRegister)
@@ -253,6 +314,8 @@ namespace Andromeda.Api.Services
             return new CashRegisterResponse
             {
                 Id = cashRegister.Id,
+                AgencyId = cashRegister.AgencyId,
+                AgencyName = cashRegister.Agency?.Name ?? string.Empty,
                 Date = cashRegister.Date,
                 OpenedAt = cashRegister.OpenedAt,
                 ClosedAt = cashRegister.ClosedAt,

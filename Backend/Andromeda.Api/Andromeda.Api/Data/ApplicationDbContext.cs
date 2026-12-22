@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Andromeda.Api.Models;
 
 namespace Andromeda.Api.Data
@@ -23,6 +23,7 @@ namespace Andromeda.Api.Data
         public DbSet<StudentDiscount> StudentDiscounts { get; set; }
         public DbSet<PaymentDiscount> PaymentDiscounts { get; set; }
         public DbSet<CashRegister> CashRegisters { get; set; }
+        public DbSet<Agency> Agencies { get; set; }
         public DbSet<Transaction> Transactions { get; set; }
         public DbSet<Category> Categories { get; set; }
 
@@ -121,9 +122,17 @@ namespace Andromeda.Api.Data
                 .HasForeignKey<Transaction>(t => t.PaymentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Una sola caja por fecha. DESCOMENTAR CUANDO ESTEMOS EN PRODUCCIÓN
+            // CashRegister -> Agency
+            // Evita eliminar sucursales que tengan cajas asociadas.
+            modelBuilder.Entity<CashRegister>()
+                .HasOne(cr => cr.Agency)
+                .WithMany()
+                .HasForeignKey(cr => cr.AgencyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Una sola caja por fecha y sucursal. DESCOMENTAR CUANDO ESTEMOS EN PRODUCCIÓN
             //modelBuilder.Entity<CashRegister>()
-            //    .HasIndex(cr => cr.Date)
+            //    .HasIndex(cr => new { cr.AgencyId, cr.Date })
             //    .IsUnique();
 
             // Configuración monetaria.

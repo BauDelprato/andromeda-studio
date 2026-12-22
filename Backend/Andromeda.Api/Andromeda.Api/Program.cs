@@ -99,6 +99,7 @@ builder.Services.AddScoped<StudentDiscountService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<CashRegisterService>();
+builder.Services.AddScoped<AgencyService>();
 
 builder.Services.AddScoped<AutomaticChargeGenerationService>();
 builder.Services.AddScoped<AuthService>();
