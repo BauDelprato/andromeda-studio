@@ -23,6 +23,12 @@ namespace Andromeda.Api.Controllers
             return Ok(cashRegisters);
         }
 
+        [HttpGet("business-date")]
+        public ActionResult<DateOnly> GetBusinessDate()
+        {
+            return Ok(_cashRegisterService.GetBusinessDate());
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<CashRegisterResponse>> GetCashRegister(int id)
         {

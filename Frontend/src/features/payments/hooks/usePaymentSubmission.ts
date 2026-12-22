@@ -57,7 +57,7 @@ export function usePaymentSubmission() {
         studentId: student.id,
         amount: paymentAmount,
         discountAmount,
-        date: new Date(paymentDate).toISOString(),
+        date: paymentDate,
         method,
         notes: notes.trim() || null,
         transactionReference: method === 1 ? transactionReference.trim() || null : null,

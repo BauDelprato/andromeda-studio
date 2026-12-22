@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using Andromeda.Api.BackgroundServices;
 using Andromeda.Api.Data;
 using Andromeda.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -9,6 +10,11 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var businessTimeZoneId = builder.Configuration["BusinessTimeZone"]
+    ?? "America/Argentina/Buenos_Aires";
+var businessTimeZone = TimeZoneInfo.FindSystemTimeZoneById(businessTimeZoneId);
+builder.Services.AddSingleton(new BusinessTimeService(businessTimeZone));
 
 
 builder.Services.AddCors(options =>
@@ -96,6 +102,10 @@ builder.Services.AddScoped<CashRegisterService>();
 
 builder.Services.AddScoped<AutomaticChargeGenerationService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AutomaticChargeUpdateService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ChargeExpirationService>();
+builder.Services.AddHostedService<ChargeExpirationWorker>();
 
 builder.Services.AddOpenApi();
 

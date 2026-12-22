@@ -9,10 +9,12 @@ namespace Andromeda.Api.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly AutomaticChargeGenerationService _automaticChargeGenerationService;
-        public PriceService(ApplicationDbContext context, AutomaticChargeGenerationService automaticChargeGenerationService)
+        private readonly AutomaticChargeUpdateService _automaticChargeUpdateService;
+        public PriceService(ApplicationDbContext context, AutomaticChargeGenerationService automaticChargeGenerationService, AutomaticChargeUpdateService automaticChargeUpdateService)
         {
             _context = context;
             _automaticChargeGenerationService = automaticChargeGenerationService;
+            _automaticChargeUpdateService = automaticChargeUpdateService;
         }
 
         public async Task<List<PriceResponse>> GetAllAsync()
@@ -127,6 +129,8 @@ namespace Andromeda.Api.Services
                 price.ValidFrom = validFrom;
                 price.ValidTo = validTo;
             }
+
+            await _automaticChargeUpdateService.UpdatePendingChargesAsync( price.Id, price.Amount);
 
             await _context.SaveChangesAsync();
 

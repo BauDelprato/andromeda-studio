@@ -9,6 +9,7 @@ import CrewRoutes from "@/features/crews/routes/CrewRoutes";
 import RegistrationRoutes from "@/features/registrations/routes/RegistrationRoutes";
 import PaymentRoutes from "@/features/payments/routes/PaymentRoutes";
 import CashRegisterRoutes from "@/features/cashRegister/routes/cashRegisterRoutes";
+import Discounts from "@/features/discounts/pages/Discounts"; // Importa la página de descuentos
 
 function AppRoutes() {
   return (
@@ -24,6 +25,7 @@ function AppRoutes() {
           <Route path="registrations/*" element={<RegistrationRoutes />} />
           <Route path="payments/*" element={<PaymentRoutes />} />
           <Route path="cash-register/*" element={<CashRegisterRoutes />} />
+          <Route path="discounts" element={<Discounts />} />
         </Route>
       </Route>
     </Routes>
