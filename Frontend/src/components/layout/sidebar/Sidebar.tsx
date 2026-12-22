@@ -5,6 +5,7 @@ import {
   LuUsers,
   LuCreditCard,
   LuWallet,
+  LuTag,
   LuChevronLeft,
   LuChevronRight,
   LuLogOut,
@@ -28,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   /*{ label: "Inscripciones", path: "/registrations", icon: LuNotebookPen },*/
   { label: "Pagos", path: "/payments", icon: LuCreditCard },
   { label: "Caja", path: "/cash-register", icon: LuWallet },
+  { label: "Descuentos", path: "/discounts", icon: LuTag },
 ];
 
 function Sidebar() {

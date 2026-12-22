@@ -1,4 +1,5 @@
-﻿using Andromeda.Api.Data;
+﻿
+using Andromeda.Api.Data;
 using Andromeda.Api.DTOs.Discounts;
 using Andromeda.Api.Models;
 using Microsoft.EntityFrameworkCore;
@@ -56,16 +57,90 @@ namespace Andromeda.Api.Services
             return MapToResponse(discount);
         }
 
+        public async Task<DiscountResponse?> UpdateAsync(
+            int id,
+            UpdateDiscountRequest request)
+        {
+            var discount = await _context.Discounts.FindAsync(id);
+
+            if (discount == null)
+            {
+                return null;
+            }
+
+            ValidateDiscount(
+                request.Name,
+                request.Type,
+                request.DiscountAmount);
+
+            discount.Name = request.Name.Trim();
+            discount.Type = request.Type;
+            discount.DiscountAmount = request.DiscountAmount;
+
+            await _context.SaveChangesAsync();
+
+            return MapToResponse(discount);
+        }
+
+        // Baja lógica: conserva el historial de pagos.
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var discount = await _context.Discounts.FindAsync(id);
+
+            if (discount == null)
+            {
+                return false;
+            }
+
+            discount.IsActive = false;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<DiscountResponse?> ToggleActiveAsync(int id)
         {
             var discount = await _context.Discounts.FindAsync(id);
-            if (discount == null) return null;
 
-            // Invierte el estado: si era true pasa a false, y viceversa
+            if (discount == null)
+                return null;
+
             discount.IsActive = !discount.IsActive;
 
             await _context.SaveChangesAsync();
+
             return MapToResponse(discount);
+        }
+
+        private static void ValidateDiscount(
+            string? name,
+            DiscountType type,
+            decimal discountAmount)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new InvalidOperationException(
+                    "El nombre del descuento es obligatorio.");
+            }
+
+            if (!Enum.IsDefined(typeof(DiscountType), type))
+            {
+                throw new InvalidOperationException(
+                    "El tipo de descuento no es válido.");
+            }
+
+            if (discountAmount <= 0)
+            {
+                throw new InvalidOperationException(
+                    "El valor del descuento debe ser mayor a 0.");
+            }
+
+            if (type == DiscountType.Percentage && discountAmount > 100)
+            {
+                throw new InvalidOperationException(
+                    "El porcentaje de descuento no puede superar el 100 %.");
+            }
         }
 
         private DiscountResponse MapToResponse(Discount discount)
