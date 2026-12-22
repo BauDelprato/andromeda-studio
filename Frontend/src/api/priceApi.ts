@@ -1,4 +1,3 @@
-
 import { apiFetch } from "./client";
 import type { CrewLevel } from "@/features/crews/types/crew";
 
@@ -20,6 +19,14 @@ export interface CreateCrewPriceRequest {
   validTo: string;
 }
 
+export interface CreateRegistrationPriceRequest {
+  type: 0;
+  crewLevel: null;
+  amount: number;
+  validFrom: string;
+  validTo: string;
+}
+
 export interface UpdatePriceRequest {
   amount: number;
   validTo: string;
@@ -36,7 +43,26 @@ export function createCrewPrice(data: CreateCrewPriceRequest) {
   });
 }
 
+export function createRegistrationPrice(
+  data: CreateRegistrationPriceRequest
+) {
+  return apiFetch<Price>("/api/Price", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
 export function updateCrewPrice(
+  id: number,
+  data: UpdatePriceRequest
+) {
+  return apiFetch<Price>(`/api/Price/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateRegistrationPrice(
   id: number,
   data: UpdatePriceRequest
 ) {
