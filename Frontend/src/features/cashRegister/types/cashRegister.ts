@@ -28,6 +28,8 @@ export interface CashMovement {
 
 export interface CashRegister {
   id: number;
+  agencyId: number;
+  agencyName: string;
   date: string;
   openedAt: string;
   closedAt: string | null;

@@ -21,7 +21,9 @@ export function getTransaction(id: number) {
   return apiFetch<CashMovement>(`/api/Transaction/${id}`);
 }
 
-export function createTransaction(request: CreateCashMovementRequest) {
+export function createTransaction(
+  request: CreateCashMovementRequest & { agencyId: number }
+) {
   return apiFetch<CashMovement>("/api/Transaction", {
     method: "POST",
     body: JSON.stringify(request),
