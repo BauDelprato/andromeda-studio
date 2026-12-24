@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.Prices;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.Prices;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Prices.Read)]
     public class PriceController : ControllerBase
     {
         private readonly PriceService _priceService;
@@ -37,6 +40,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AppPolicies.Prices.Manage)]
         public async Task<ActionResult<PriceResponse>> CreatePrice(
             CreatePriceRequest request)
         {
@@ -56,6 +60,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.Prices.Manage)]
         public async Task<ActionResult<PriceResponse>> UpdatePrice(
             int id,
             UpdatePriceRequest request)

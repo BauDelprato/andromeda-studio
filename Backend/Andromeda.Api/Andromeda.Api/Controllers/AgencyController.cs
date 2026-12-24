@@ -1,11 +1,14 @@
+using Andromeda.Api.Constants;
 using Andromeda.Api.DTOs.Agencies;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Agencies.Read)]
     public class AgencyController : ControllerBase
     {
         private readonly AgencyService _agencyService;
@@ -37,6 +40,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AppPolicies.Agencies.Manage)]
         public async Task<ActionResult<AgencyResponse>> CreateAgency(
             CreateAgencyRequest request)
         {
@@ -56,6 +60,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.Agencies.Manage)]
         public async Task<ActionResult<AgencyResponse>> UpdateAgency(
             int id,
             UpdateAgencyRequest request)
@@ -78,6 +83,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = AppPolicies.Agencies.Manage)]
         public async Task<IActionResult> DeleteAgency(int id)
         {
             try

@@ -1,11 +1,14 @@
+using Andromeda.Api.Constants;
 using Andromeda.Api.DTOs.CashRegisters;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.CashRegister.Read)]
     public class CashRegisterController : ControllerBase
     {
         private readonly CashRegisterService _cashRegisterService;
@@ -83,6 +86,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.CashRegister.Manage)]
         public async Task<ActionResult<CashRegisterResponse>> UpdateCashRegister(
             int id,
             UpdateCashRegisterRequest request)
@@ -105,6 +109,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = AppPolicies.CashRegister.Manage)]
         public async Task<IActionResult> DeleteCashRegister(int id)
         {
             try

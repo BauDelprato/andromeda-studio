@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Andromeda.Api.Constants;
 using Andromeda.Api.Data;
 using Andromeda.Api.DTOs.Auth;
 using Google.Apis.Auth;
@@ -53,7 +54,7 @@ namespace Andromeda.Api.Services
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.IsActive && u.Email.ToLower() == email.ToLower());
 
-            if (user == null)
+            if (user == null || !AppRoles.IsValid(user.Role))
             {
                 return null;
             }

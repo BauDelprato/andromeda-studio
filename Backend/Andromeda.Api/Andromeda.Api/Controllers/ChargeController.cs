@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.Charges;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.Charges;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Charges.Read)]
     public class ChargeController : ControllerBase
     {
         private readonly ChargeService _chargeService;
@@ -74,6 +77,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.Charges.Manage)]
         public async Task<ActionResult<ChargeResponse>> UpdateCharge(
             int id,
             UpdateChargeRequest request)
