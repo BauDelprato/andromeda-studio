@@ -3,6 +3,7 @@ import { createPayment } from "@/api/paymentApi";
 import type { Student } from "@/features/students/types/student";
 import type { PaymentChargeSelection, PaymentMethod } from "@/features/payments/types/payment";
 import { allocatePaymentAmounts } from "@/features/payments/utils/paymentAmounts";
+import { getSelectedCashRegisterAgencyId } from "@/features/cashRegister/utils/cashRegisterAgencyStorage";
 
 interface SubmitPaymentInput {
   student: Student | null;
@@ -51,9 +52,17 @@ export function usePaymentSubmission() {
       return false;
     }
 
+    const agencyId = getSelectedCashRegisterAgencyId();{
+      if (agencyId === null) {
+        setSubmitError("Ingrese primero a Caja y seleccione una sucursal para registrar el pago. ");
+        return false;
+      }
+    }
+
     try {
       setIsSubmitting(true);
       await createPayment({
+        agencyId,
         studentId: student.id,
         amount: paymentAmount,
         discountAmount,

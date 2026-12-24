@@ -38,6 +38,7 @@ export interface CreateChargePaymentRequest {
 }
 
 export interface CreatePaymentRequest {
+  agencyId?: number;
   studentId: number;
   amount: number;
   discountAmount: number;
