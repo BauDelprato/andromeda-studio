@@ -1,11 +1,14 @@
+using Andromeda.Api.Constants;
 using Andromeda.Api.DTOs.Payments;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Payments.Read)]
     public class PaymentController : ControllerBase
     {
         private readonly PaymentService _paymentService;
@@ -44,6 +47,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = AppPolicies.Payments.Manage)]
         public async Task<ActionResult<UpdatePaymentResponse>> UpdatePayment(
             int id,
             UpdatePaymentRequest request)

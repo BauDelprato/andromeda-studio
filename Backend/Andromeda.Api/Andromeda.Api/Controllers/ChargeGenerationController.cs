@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Charges.Generate)]
     public class ChargeGenerationController : ControllerBase
     {
         private readonly ChargeGenerationService _chargeGenerationService;

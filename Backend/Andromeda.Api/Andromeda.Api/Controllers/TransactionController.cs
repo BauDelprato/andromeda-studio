@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.Transactions;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.Transactions;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Transactions.Manage)]
     public class TransactionController : ControllerBase
     {
         private readonly TransactionService _transactionService;

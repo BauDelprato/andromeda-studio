@@ -1,12 +1,15 @@
 ﻿
+using Andromeda.Api.Constants;
 using Andromeda.Api.DTOs.Discounts;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Discounts.Read)]
     public class DiscountController : ControllerBase
     {
         private readonly DiscountService _discountService;
@@ -25,6 +28,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AppPolicies.Discounts.Manage)]
         public async Task<ActionResult<DiscountResponse>> CreateDiscount(
             CreateDiscountRequest request)
         {
@@ -41,6 +45,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = AppPolicies.Discounts.Manage)]
         public async Task<ActionResult<DiscountResponse>> UpdateDiscount(
             int id,
             UpdateDiscountRequest request)
@@ -63,6 +68,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = AppPolicies.Discounts.Manage)]
         public async Task<IActionResult> DeleteDiscount(int id)
         {
             var deleted = await _discountService.DeleteAsync(id);
@@ -76,6 +82,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPut("{id}/toggle")]
+        [Authorize(Policy = AppPolicies.Discounts.Manage)]
         public async Task<ActionResult<DiscountResponse>> ToggleDiscount(int id)
         {
             var discount = await _discountService.ToggleActiveAsync(id);

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Andromeda.Api.Extensions;
 using System.Text;
 using System.Threading.RateLimiting;
 using Andromeda.Api.BackgroundServices;
@@ -48,17 +50,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = !string.IsNullOrWhiteSpace(jwtAudience),
             ValidAudience = jwtAudience,
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromMinutes(1)
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = ClaimTypes.NameIdentifier,
+            RoleClaimType = ClaimTypes.Role
         };
     });
 
-builder.Services.AddAuthorization(options =>
-{
-    // Todo endpoint sin [AllowAnonymous] exige un JWT válido emitido por Andromeda.
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+builder.Services.AddAppAuthorization();
 
 // Límite para /api/auth/google: evita que se use como amplificador de fuerza bruta/DoS.
 builder.Services.AddRateLimiter(options =>
