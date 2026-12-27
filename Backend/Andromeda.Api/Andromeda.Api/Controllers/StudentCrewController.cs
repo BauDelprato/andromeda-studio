@@ -1,5 +1,7 @@
+using Andromeda.Api.Constants;
 using Andromeda.Api.DTOs.StudentCrews;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc; 
 
 
@@ -7,6 +9,7 @@ namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Students.Read)]
     public class StudentCrewController : ControllerBase
     {
         private readonly StudentCrewService _studentCrewService;

@@ -1,4 +1,4 @@
-﻿namespace Andromeda.Api.Models
+namespace Andromeda.Api.Models
 {
     public class CashRegister
     {
@@ -10,5 +10,8 @@
         public decimal OpeningBalance { get; set; }
         public decimal? ClosingBalance { get; set; }
         public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+
+        public int AgencyId { get; set; }
+        public Agency Agency { get; set; } = null!;
     }
 }

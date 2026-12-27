@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.Crews;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.Crews;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Crews.Read)]
     public class CrewsController : ControllerBase
     {
         private readonly CrewService _crewService;
@@ -37,6 +40,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize( Policy = AppPolicies.Crews.Create)]
         public async Task<ActionResult<CrewResponse>> CreateCrew(
             CreateCrewRequest request)
         {
@@ -49,6 +53,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.Crews.Manage)]
         public async Task<ActionResult<CrewResponse>> UpdateCrew(
             int id,
             UpdateCrewRequest request)

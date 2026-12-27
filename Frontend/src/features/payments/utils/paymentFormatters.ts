@@ -1,3 +1,5 @@
+import { BUSINESS_TIME_ZONE } from "@/utils/businessTime";
+
 export const paymentCurrency = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
@@ -13,7 +15,12 @@ export function formatBillingPeriod(value: string | null) {
 
 export function formatPaymentDate(value: string) {
   if (!value) return "Sin definir";
-  const date = new Date(value);
+  const hasTimeZone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value);
+  const date = new Date(hasTimeZone ? value : `${value}Z`);
   if (Number.isNaN(date.getTime())) return "Sin definir";
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("es-AR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: hasTimeZone ? BUSINESS_TIME_ZONE : "UTC",
+  }).format(date);
 }

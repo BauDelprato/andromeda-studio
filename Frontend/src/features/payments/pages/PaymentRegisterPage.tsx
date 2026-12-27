@@ -25,7 +25,7 @@ type DialogState =
 
 const discountTypeLabels: Record<DiscountType, string> = {
   0: "Porcentaje",
-  1: "Importe fijo",
+  1: "Efectivo (importe fijo)",
 };
 
 export default function PaymentRegisterPage() {

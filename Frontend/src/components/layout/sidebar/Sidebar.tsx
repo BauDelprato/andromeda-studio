@@ -5,6 +5,8 @@ import {
   LuUsers,
   LuCreditCard,
   LuWallet,
+  LuTag,
+  LuChartPie,
   LuChevronLeft,
   LuChevronRight,
   LuLogOut,
@@ -12,6 +14,8 @@ import {
   LuUser,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
+import { useAuth } from "@/features/auth/context/AuthContext";
+import { isAdminRole } from "@/features/auth/lib/roles";
 import styles from "./Sidebar.module.css";
 
 interface NavItem {
@@ -19,6 +23,7 @@ interface NavItem {
   path: string;
   icon: IconType;
   badge?: string | number;
+  adminOnly?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -28,10 +33,16 @@ const NAV_ITEMS: NavItem[] = [
   /*{ label: "Inscripciones", path: "/registrations", icon: LuNotebookPen },*/
   { label: "Pagos", path: "/payments", icon: LuCreditCard },
   { label: "Caja", path: "/cash-register", icon: LuWallet },
+  { label: "Descuentos", path: "/discounts", icon: LuTag },
+  { label: "Dashboard", path: "/dashboard", icon: LuChartPie, adminOnly: true },
 ];
 
 function Sidebar() {
+  const { session } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const canViewAdmin = isAdminRole(session?.role);
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || canViewAdmin);
 
   const toggleCollapse = () => {
     setIsCollapsed((prev) => !prev);
@@ -58,10 +69,11 @@ function Sidebar() {
       {/* Navegación central */}
       <nav className={styles.nav}>
         <ul className={styles.navList}>
-          {NAV_ITEMS.map(({ label, path, icon: Icon, badge }) => (
+          {visibleNavItems.map(({ label, path, icon: Icon, badge }) => (
             <li key={path} className={styles.navItem}>
               <NavLink
                 to={path}
+                end={path === "/"}
                 className={({ isActive }) =>
                   `${styles.navLink} ${isActive ? styles.active : ""}`
                 }

@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.Categories;
+﻿using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.Categories;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.Categories.Read)]
     public class CategoryController : ControllerBase
     {
         private readonly CategoryService _categoryService;

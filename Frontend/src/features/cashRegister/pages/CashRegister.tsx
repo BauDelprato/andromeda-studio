@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuSettings } from "react-icons/lu";
+import { LuChevronDown, LuSettings } from "react-icons/lu";
 import { SearchBar } from "@/components/searchbar/Searchbar";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/types";
@@ -15,6 +15,7 @@ import {
   MOVEMENT_TYPE_LABELS,
 } from "../constants/cashRegisterOptions";
 import { useCashRegister } from "../hooks/useCashRegister";
+import { useCashRegisterAgency } from "../context/CashRegisterAgencyContext";
 import type { CashMovementRow, MovementType } from "../types/cashRegister";
 import { formatCashDate, formatCashLongDate } from "../utils/cashRegisterFormatting";
 import styles from "./CashRegister.module.css";
@@ -23,14 +24,34 @@ type DialogState = "movement" | "category" | "open" | "close" | null;
 
 function CashRegister() {
   const cash = useCashRegister();
+    const {
+    agencies,
+    selectedAgency,
+    selectedAgencyId,
+    setSelectedAgencyId,
+    isLoadingAgencies,
+    agencyError,
+  } = useCashRegisterAgency();
+
+  const [isAgencyMenuOpen, setIsAgencyMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<MovementType | "all">("all");
   const [dialog, setDialog] = useState<DialogState>(null);
 
-  const rows = useMemo<CashMovementRow[]>(
-    () => cash.movements.map((movement) => ({ id: movement.id, movement })),
-    [cash.movements],
-  );
+const hasCurrentAgencyData =
+  selectedAgencyId !== null && cash.loadedAgencyId === selectedAgencyId;
+
+const rows = useMemo<CashMovementRow[]>(
+  () =>
+    hasCurrentAgencyData
+      ? cash.movements.map((movement) => ({
+          id: movement.id,
+          movement,
+        }))
+      : [],
+  [cash.movements, hasCurrentAgencyData],
+);
+
   const normalizedSearch = search.trim().toLocaleLowerCase("es-AR");
   const filteredRows = rows.filter((row) => {
     const matchesSearch = [
@@ -61,7 +82,8 @@ function CashRegister() {
     },
   ];
 
-  const hasRegister = cash.session.id !== null;
+const hasRegister =
+  hasCurrentAgencyData && cash.session.id !== null;
 
   return (
     <section className={styles.screen}>
@@ -78,6 +100,59 @@ function CashRegister() {
           <p>{formatCashLongDate(new Date())}</p>
         </div>
         <div className={styles.headerActions}>
+          <div className={styles.agencySelector}>
+  <button
+    className={styles.agencySelectorButton}
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded={isAgencyMenuOpen}
+    disabled={isLoadingAgencies || agencies.length === 0}
+    onClick={() => setIsAgencyMenuOpen((isOpen) => !isOpen)}
+  >
+    <span className={styles.agencySelectorLabel}>Sucursal</span>
+
+    <strong>
+      {selectedAgency?.name ??
+        (isLoadingAgencies ? "Cargando..." : "Sin sucursal")}
+    </strong>
+
+    <LuChevronDown size={16} aria-hidden="true" />
+  </button>
+
+  {isAgencyMenuOpen && agencies.length > 0 && (
+    <div
+      className={styles.agencySelectorMenu}
+      role="menu"
+      aria-label="Seleccionar sucursal"
+    >
+      {agencies.map((agency) => (
+        <button
+          key={agency.id}
+          type="button"
+          role="menuitemradio"
+          aria-checked={agency.id === selectedAgencyId}
+          className={
+            agency.id === selectedAgencyId
+              ? `${styles.agencySelectorOption} ${styles.agencySelectorOptionActive}`
+              : styles.agencySelectorOption
+          }
+          onClick={() => {
+            setSelectedAgencyId(agency.id);
+            setIsAgencyMenuOpen(false);
+          }}
+        >
+          {agency.name}
+        </button>
+      ))}
+    </div>
+  )}
+
+  {agencyError && (
+    <span className={styles.agencySelectorError} role="alert">
+      {agencyError}
+    </span>
+  )}
+</div>
           <button
             className={styles.openButton}
             type="button"
@@ -121,7 +196,11 @@ function CashRegister() {
         <button
           className={styles.actionButton}
           type="button"
-          disabled={!cash.session.isOpen || cash.categories.length === 0}
+          disabled={
+                    !hasCurrentAgencyData ||
+                    !cash.session.isOpen ||
+                    cash.categories.length === 0
+                  }
           title={
             !cash.session.isOpen
               ? "Abrí la caja para registrar movimientos"

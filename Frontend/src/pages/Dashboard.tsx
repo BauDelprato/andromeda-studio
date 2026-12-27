@@ -57,12 +57,12 @@ const SECTION_CARDS: QuickAccessCard[] = [
     icon: LuCreditCard,
   },
   {
-    title: "Cierre de Caja", 
+    title: "Cierre de Caja",
     description:
       "Registra ingresos y egresos de la caja.",
     path: "/cash-register",
     icon: LuWallet,
-  }, 
+  },
 ];
 
 const QUICK_ACTIONS: QuickActionButton[] = [

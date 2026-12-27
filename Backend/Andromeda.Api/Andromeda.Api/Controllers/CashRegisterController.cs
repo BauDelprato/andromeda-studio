@@ -1,11 +1,14 @@
-﻿using Andromeda.Api.DTOs.CashRegisters;
+using Andromeda.Api.Constants;
+using Andromeda.Api.DTOs.CashRegisters;
 using Andromeda.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Andromeda.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Policy = AppPolicies.CashRegister.Read)]
     public class CashRegisterController : ControllerBase
     {
         private readonly CashRegisterService _cashRegisterService;
@@ -16,11 +19,18 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<CashRegisterResponse>>> GetCashRegisters()
+        public async Task<ActionResult<IEnumerable<CashRegisterResponse>>> GetCashRegisters(
+            [FromQuery] int? agencyId = null)
         {
-            var cashRegisters = await _cashRegisterService.GetAllAsync();
+            var cashRegisters = await _cashRegisterService.GetAllAsync(agencyId);
 
             return Ok(cashRegisters);
+        }
+
+        [HttpGet("business-date")]
+        public ActionResult<DateOnly> GetBusinessDate()
+        {
+            return Ok(_cashRegisterService.GetBusinessDate());
         }
 
         [HttpGet("{id}")]
@@ -37,11 +47,12 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<CashRegisterResponse>> CreateCashRegister()
+        public async Task<ActionResult<CashRegisterResponse>> CreateCashRegister(
+            CreateCashRegisterRequest request)
         {
             try
             {
-                var cashRegister = await _cashRegisterService.CreateAsync();
+                var cashRegister = await _cashRegisterService.CreateAsync(request);
 
                 return CreatedAtAction(
                     nameof(GetCashRegister),
@@ -75,6 +86,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize(Policy = AppPolicies.CashRegister.Manage)]
         public async Task<ActionResult<CashRegisterResponse>> UpdateCashRegister(
             int id,
             UpdateCashRegisterRequest request)
@@ -97,6 +109,7 @@ namespace Andromeda.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = AppPolicies.CashRegister.Manage)]
         public async Task<IActionResult> DeleteCashRegister(int id)
         {
             try

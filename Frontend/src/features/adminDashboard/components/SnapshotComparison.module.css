@@ -1,0 +1,142 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #240c31 0%, #341347 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(36, 12, 49, 0.14);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #d8c2ee;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.comparison {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #e9dcf7;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: #cbb5df;
+}
+
+.incomeValue,
+.expenseValue,
+.netPositive,
+.neutralValue {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.incomeValue {
+  color: #86efac;
+}
+
+.expenseValue {
+  color: #fca5a5;
+}
+
+.netPositive {
+  color: #ffffff;
+}
+
+.neutralValue {
+  color: #f3e8ff;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pillPositive {
+  background-color: rgba(134, 239, 172, 0.18);
+  color: #bbf7d0;
+}
+
+.pillNegative {
+  background-color: rgba(252, 165, 165, 0.2);
+  color: #fecaca;
+}
+
+.pillNeutral {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #e9dcf7;
+}
+
+.ticketHint {
+  font-size: 10.5px;
+  color: #d8c2ee;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1280px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

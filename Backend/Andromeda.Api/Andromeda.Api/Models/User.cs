@@ -1,3 +1,5 @@
+using Andromeda.Api.Constants;
+
 namespace Andromeda.Api.Models
 {
     public class User
@@ -6,7 +8,7 @@ namespace Andromeda.Api.Models
         public string Email { get; set; } = string.Empty;
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
-        public string Role { get; set; } = "Admin"; // Ej: "Admin", "Secretaria"
+        public string Role { get; set; } = AppRoles.Staff;
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
