@@ -19,11 +19,23 @@ var businessTimeZone = TimeZoneInfo.FindSystemTimeZoneById(businessTimeZoneId);
 builder.Services.AddSingleton(new BusinessTimeService(businessTimeZone));
 
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?.Where(origin => !string.IsNullOrWhiteSpace(origin))
+    .Select(origin => origin.TrimEnd('/'))
+    .ToArray();
+
+if (allowedOrigins is not { Length: > 0 })
+{
+    allowedOrigins = ["http://localhost:5173", "http://localhost:3000"];
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000") // URLs de tu Frontend (React/Vite, Next, etc.)
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -119,7 +131,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 
-if (!app.Environment.IsDevelopment())
+var hasHttpsPort = !string.IsNullOrWhiteSpace(builder.Configuration["HTTPS_PORT"])
+    || !string.IsNullOrWhiteSpace(builder.Configuration["ASPNETCORE_HTTPS_PORT"])
+    || (builder.Configuration["ASPNETCORE_URLS"]?.Contains("https://", StringComparison.OrdinalIgnoreCase) ?? false);
+
+if (!app.Environment.IsDevelopment() && hasHttpsPort)
 {
     app.UseHttpsRedirection();
 }
