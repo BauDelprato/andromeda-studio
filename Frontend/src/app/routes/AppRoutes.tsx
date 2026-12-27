@@ -2,7 +2,9 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import Dashboard from "@/pages/Dashboard"; //Re-reoutear cuando se haga la pagina de dashboard!!
 import { ProtectedRoute } from "@/app/routes/ProtectedRoute";
+import { AdminRoute } from "@/app/routes/AdminRoute";
 import LoginPage from "@/features/auth/pages/LoginPage";
+import AdminDashboardPage from "@/features/adminDashboard/pages/AdminDashboardPage";
 
 import StudentRoutes from "@/features/students/routes/StudentRoutes";
 import CrewRoutes from "@/features/crews/routes/CrewRoutes";
@@ -26,6 +28,10 @@ function AppRoutes() {
           <Route path="payments/*" element={<PaymentRoutes />} />
           <Route path="cash-register/*" element={<CashRegisterRoutes />} />
           <Route path="discounts" element={<Discounts />} />
+
+          <Route element={<AdminRoute />}>
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

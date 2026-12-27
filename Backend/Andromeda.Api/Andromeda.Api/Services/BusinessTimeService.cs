@@ -38,5 +38,33 @@ namespace Andromeda.Api.Services
 
             return TimeZoneInfo.ConvertTimeToUtc(localDateTime, _timeZone);
         }
+
+        public DateTime GetBusinessLocalDateTime(DateTime utcDateTime)
+        {
+            var normalizedUtc = utcDateTime.Kind == DateTimeKind.Utc
+                ? utcDateTime
+                : DateTime.SpecifyKind(utcDateTime, DateTimeKind.Utc);
+
+            return TimeZoneInfo.ConvertTimeFromUtc(normalizedUtc, _timeZone);
+        }
+
+        public DateOnly GetBusinessDate(DateTime utcDateTime) =>
+            DateOnly.FromDateTime(GetBusinessLocalDateTime(utcDateTime));
+
+        /// <summary>
+        /// Convierte un rango inclusivo de fechas locales de negocio a un rango UTC semiabierto [fromUtc, toUtcExclusive).
+        /// </summary>
+        public (DateTime FromUtc, DateTime ToUtcExclusive) GetUtcRangeForBusinessDates(
+            DateOnly fromInclusive,
+            DateOnly toInclusive)
+        {
+            var startLocal = fromInclusive.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+            var endExclusiveLocal = toInclusive.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+
+            var fromUtc = TimeZoneInfo.ConvertTimeToUtc(startLocal, _timeZone);
+            var toUtcExclusive = TimeZoneInfo.ConvertTimeToUtc(endExclusiveLocal, _timeZone);
+
+            return (fromUtc, toUtcExclusive);
+        }
     }
 }

@@ -68,5 +68,10 @@ namespace Andromeda.Api.Constants
             public const string Read = "agencies:read";
             public const string Manage = "agencies:manage";
         }
+
+        public static class Dashboard
+        {
+            public const string Read = "dashboard:read";
+        }
     }
 }

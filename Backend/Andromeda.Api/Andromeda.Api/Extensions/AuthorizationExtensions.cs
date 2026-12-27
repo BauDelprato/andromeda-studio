@@ -1,4 +1,4 @@
-﻿using Andromeda.Api.Constants;
+using Andromeda.Api.Constants;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Andromeda.Api.Extensions;
@@ -63,7 +63,10 @@ public static class AuthorizationExtensions
             
             //Agencies
             .AddPolicy(AppPolicies.Agencies.Read, p => p.RequireRole(allRoles))
-            .AddPolicy(AppPolicies.Agencies.Manage, p => p.RequireRole(leaderAndAdmin));
+            .AddPolicy(AppPolicies.Agencies.Manage, p => p.RequireRole(leaderAndAdmin))
+
+            // Dashboard
+            .AddPolicy(AppPolicies.Dashboard.Read, p => p.RequireRole(adminOnly));
 
         return services;
     }
