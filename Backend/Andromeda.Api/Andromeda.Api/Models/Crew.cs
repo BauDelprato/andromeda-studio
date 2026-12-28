@@ -1,4 +1,4 @@
-﻿namespace Andromeda.Api.Models
+namespace Andromeda.Api.Models
 {
     public class Crew
     {
@@ -20,12 +20,16 @@
 
     public enum CrewAge
     {
-        Baby,
-        JuniorA,
-        JuniorB,
-        VarsityA,
-        VarsityAdult,
-        Senior
+        Baby = 0,
+        JuniorA = 1,
+        JuniorB = 2,
+        VarsityA = 3,
+        VarsityAdult = 4,
+        Senior = 5,
+        VarsityB = 6,
+        Adult = 7,
+        Junior = 8,
+        Varsity = 9
     }
 
     public enum CrewSize
